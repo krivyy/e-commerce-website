@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart</title>
+    <link rel="stylesheet" href="/css/cart.css">
+</head>
+<body>
+    <div class="top-bar">
+        <a href="http://localhost/websiteproject/index.php"><h2>e-commerce</h2></a>
+    </div>
+
+    <div class="checkout-container">
+        <div class="product-list" id="product-list"></div>
+        
+        <div class="summary">
+            <h3>Subtotal:</h3>
+            <div class="subtotal">
+                <span>Total:</span>
+                <span id="total-price">$0</span>
+            </div>
+            <button id="checkout-btn" class="checkout-btn">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <script>
+        // This handles the checkout button click
+        document.getElementById("checkout-btn").addEventListener("click", function() {
+            const cart = JSON.parse(localStorage.getItem("cart")) || [];      
+            const cartJson = encodeURIComponent(JSON.stringify(cart));
+            // Redirect to checkout with cart data
+            window.location.href = `http://localhost/websiteproject/checkout.php?cart=${cartJson}`;
+        });
+
+        // Function to update the cart display
+        function updateCartDisplay() {
+            const cart = JSON.parse(localStorage.getItem("cart")) || [];
+            const productList = document.getElementById("product-list");
+            let totalPrice = 0;
+
+            productList.innerHTML = "";
+
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                totalPrice += itemTotal;
+                
+                productList.innerHTML += `
+                    <div class="product-item">
+                        <div class="product-details">
+                            <div class="product-name">${item.name}</div>
+                            <div class="product-quantity">
+                                Quantity: 
+                                <input type="number" value="${item.quantity}" min="1" 
+                                       onchange="updateQuantity(${index}, this.value)">
+                            </div>
+                            <div class="product-price">$${itemTotal.toFixed(2)}</div>
+                        </div>
+                        <button id="remove" onclick="removeItem(${index})">Remove</button>
+                    </div>
+                `;
+            });
+
+            document.getElementById("total-price").textContent = `$${totalPrice.toFixed(2)}`;
+        }
+
+        // Update quantity from input field
+        function updateQuantity(index, newQuantity) {
+            const cart = JSON.parse(localStorage.getItem("cart")) || [];
+            newQuantity = parseInt(newQuantity);
+            
+            if (isNaN(newQuantity) || newQuantity < 1) {
+                // Reset to current value if invalid
+                updateCartDisplay();
+                return;
+            }
+            
+            cart[index].quantity = newQuantity;
+            localStorage.setItem("cart", JSON.stringify(cart));
+            updateCartDisplay();
+        }
+
+        // Remove item from cart
+        function removeItem(index) {
+            const cart = JSON.parse(localStorage.getItem("cart")) || [];
+            cart.splice(index, 1);
+            localStorage.setItem("cart", JSON.stringify(cart));
+            updateCartDisplay();
+        }
+
+        // Load cart when page opens
+        window.onload = updateCartDisplay;
+    </script>
+</body>
+</html>
+
+
+
+<style>
+    @font-face {
+    font-family: "kondk";
+    src: url(konkhmer-sleokchher-khmer-400-normal.ttf);
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: "kondk";
+    scroll-behavior: smooth;
+  
+}
+</style>
